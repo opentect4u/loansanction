@@ -171,4 +171,58 @@ const F_Delete = (pax_id, table_name, where) => {
     })
 }
 
-module.exports = { F_Select, F_Insert, RunProcedure, F_Delete }
+// SELECT WITH BIND PARAMETERS ON ONE SHARED (LAZILY CREATED) POOL PER DB.
+// Use this for anything that takes user input: values go in `binds`, never into the SQL string.
+// Returns { suc: 1, msg: rows[] } or { suc: 0, msg: error message }.
+const sharedPools = {};
+const getSharedPool = (pax_id) => {
+    if (!sharedPools[pax_id]) {
+        sharedPools[pax_id] = oracledb
+            .createPool({ ...db_details[pax_id], poolMin: 0, poolMax: 5, poolIncrement: 1 })
+            .catch((err) => {
+                delete sharedPools[pax_id]; // allow a retry on the next call
+                throw err;
+            });
+    }
+    return sharedPools[pax_id];
+};
+
+const O_Query = async (pax_id, sql, binds = {}) => {
+    let con;
+    try {
+        const pool = await getSharedPool(pax_id);
+        con = await pool.getConnection();
+        const result = await con.execute(sql, binds, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        return { suc: 1, msg: result.rows || [] };
+    } catch (err) {
+        console.log(err);
+        return { suc: 0, msg: err.message };
+    } finally {
+        if (con) {
+            try { await con.close(); } catch (e) { /* ignore */ }
+        }
+    }
+};
+
+// RUN SEVERAL STATEMENTS ON ONE CONNECTION AS A SINGLE TRANSACTION.
+// work(exec) gets exec(sql, binds) -> result; nothing is auto-committed (oracledb.autoCommit is
+// true globally, so every execute here passes autoCommit: false). Commits if work resolves,
+// rolls back if it throws (the error is re-thrown).
+const O_Transaction = async (pax_id, work) => {
+    const pool = await getSharedPool(pax_id);
+    const con = await pool.getConnection();
+    const exec = (sql, binds = {}) =>
+        con.execute(sql, binds, { autoCommit: false, outFormat: oracledb.OUT_FORMAT_OBJECT });
+    try {
+        const out = await work(exec);
+        await con.commit();
+        return out;
+    } catch (err) {
+        try { await con.rollback(); } catch (e) { /* ignore */ }
+        throw err;
+    } finally {
+        try { await con.close(); } catch (e) { /* ignore */ }
+    }
+};
+
+module.exports = { F_Select, F_Insert, RunProcedure, F_Delete, O_Query, O_Transaction, oracledb }

@@ -20,14 +20,7 @@ module.exports = {
                     margin: { top: "20px", bottom: "20px", left: "20px", right: "20px" }
                 });
             
-                await browser.close();
-            
-                // Define file path to save PDF on the server (optional)
-                // const filePath = path.join('assets', 'uploads', 'form1.pdf');
-                // require('fs').writeFileSync(filePath, pdfBuffer);
-        
-                // console.log(pdfBuffer);
-                
+                await browser.close();                
             
                 res.set({
                     'Content-Type': 'application/pdf',

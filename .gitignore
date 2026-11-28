@@ -7,3 +7,5 @@ web.config
 package-lock.json
 .env
 *.pdf
+assets
+db/migrations

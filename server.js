@@ -6,16 +6,8 @@ port = process.env.PORT || 3012;
 // port = process.env.PORT || 3000;
 
 const cors = require('cors')
-// const options = {
-//     key: fs.readFileSync(path.join(__dirname, 'ssl_credential/Privatekey.pem')),
-//     cert: fs.readFileSync(path.join(__dirname, 'ssl_credential/app_synergicbanking_in.pem')),
-//     ca: [
-//         fs.readFileSync(path.join(__dirname, 'ssl_credential/DigiCertCA.crt')),
-//         fs.readFileSync(path.join(__dirname, 'ssl_credential/My_CA_Bundle.crt'))
-//     ]
-//   };()
 
-  // TO ACCEPT ALL DATA FROM CLIENT SIDE USING GET/POST REQUEST
+// TO ACCEPT ALL DATA FROM CLIENT SIDE USING GET/POST REQUEST
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors())
@@ -34,6 +26,8 @@ const { sqlRouter } = require('./router/mysql_api');
 const { brn_managerRouter } = require('./router/brn_manager_api');
 const { credit_managerRouter } = require('./router/credit_manager_api');
 const { ceo_Router } = require('./router/ceo_api');
+const { authRouter } = require('./router/auth_api');
+const { applyRouter } = require('./router/loan_apply_api');
 
 // END
 
@@ -43,6 +37,8 @@ app.use("/sql", sqlRouter);
 app.use("/brn",brn_managerRouter);
 app.use('/credit',credit_managerRouter);
 app.use('/ceo', ceo_Router);
+app.use('/auth', authRouter); // consolidated login for all loan-module roles
+app.use('/apply', applyRouter); // public online loan application
 
 
 // END

@@ -17,6 +17,8 @@
     "express-fileupload": "^1.5.1",
     "multer": "^1.4.5-lts.1",
     "mysql": "^2.18.1",
-    "oracledb": "^5.5.0"
+    "mysql2": "^3.24.6",
+    "oracledb": "^5.5.0",
+    "svg-captcha": "^1.4.0"
   }
 }

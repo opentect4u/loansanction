@@ -6,19 +6,6 @@ var db_id = 1;
 
 const { F_Select, F_Insert, RunProcedure } = require('../model/orclModel');
 
-// appApiRouter.post('/select', async (req, res) => {
-//   var data = req.body;
-//   var phone_no = data.phone_no.split(' ').join('');
-//   var pax_id = db_id,
-//     fields = "COUNT(*) HAS_ACC",
-//     table_name = "MD_USER",
-//     where = `USER_CD = '${phone_no.length > 10 ? phone_no.slice(-10) : phone_no}'`,
-//     order = null,
-//     flag = 0;
-//   var resDt = await F_Select(pax_id, fields, table_name, where, order, flag)
-//   res.send(resDt);
-// })
-
 appApiRouter.post('/select_cust_dtls', async (req, res) => {
   var data = req.body;
   var cust_id = data.cust_id
