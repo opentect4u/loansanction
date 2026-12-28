@@ -73,7 +73,7 @@ const getBranches = async (brn_cd) => {
 const getLoanTypes = async (loan_id) => {
   const sql = `SELECT acc_type_cd loan_id, acc_type_desc loan_name
                FROM mm_acc_type
-               WHERE dep_loan_flag = 'L' ${loan_id !== undefined ? "AND acc_type_cd = :loan_id" : ""}
+               WHERE dep_loan_flag = 'L' AND trans_way='I' ${loan_id !== undefined ? "AND acc_type_cd = :loan_id" : ""}
                ORDER BY acc_type_desc`;
   const r = await O_Query(ORCL, sql, loan_id !== undefined ? { loan_id: String(loan_id) } : {});
   if (r.suc > 0) r.msg = r.msg.map((l) => ({ loan_id: l.LOAN_ID, loan_name: l.LOAN_NAME }));
